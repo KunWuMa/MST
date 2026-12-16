@@ -1,0 +1,7 @@
+stage,MIMIC,hospital
+Adult AMI admissions / exported admissions,9780,436
+First admissions / unique patients,8388,399
+After renal exclusions,7973,398
+Initial laboratory eligibility,7761 (6208 / 1553),361
+Final landmark eligibility,6033 (4805 / 1228),322
+Final deaths,481 (392 / 89),12

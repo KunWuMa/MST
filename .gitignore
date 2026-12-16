@@ -1,0 +1,13 @@
+*
+!/.gitignore
+!/README.md
+!/requirements.txt
+!/analysis/
+!/analysis/*.py
+!/results/
+!/results/*.csv
+!/figures/
+!/figures/png/
+!/figures/png/Figure_[2-5].png
+!/figures/pdf/
+!/figures/pdf/Figure_[2-5].pdf
