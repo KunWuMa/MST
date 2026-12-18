@@ -14,6 +14,7 @@ FILES = {
     "slopes": "Supplement_slopes",
     "extra_pairs": "Supplement_paired_Brier",
     "selection": "TableS1_selection",
+    "S12_mask_aggregates": "S12_mask_aggregates",
 }
 pages = []
 panels = []
@@ -29,7 +30,7 @@ lines = [
     "Parentheses around interval limits denote 95% bootstrap intervals. Development results "
     "average two out-of-fold repetitions. Hospital results are exploratory given 12 deaths.",
     "",
-    " | ".join(f"[S{i}](#s{i})" for i in range(1, 12)),
+    " | ".join(f"[S{i}](#s{i})" for i in range(1, 13)),
     "",
 ]
 
@@ -281,15 +282,61 @@ table(['Natural-input AUROC'] + short, rows)
 sub('E. Variation after repartitioning and refitting')
 note('Augmented minus plain GRU-D, mean absolute change in OOF risk across refits (unscaled, 95% CI): ' + ci(one('Table_E5_retraining_drift_paired', comparison='Aug - Plain'), 5, 1, 'difference'))
 
+
+h("Table S12. Realized Information Loss under Simulated Laboratory Report Deletion")
+note("Each row averages 30 masks. Records removed and nodes lost use the baseline totals in the panel heading. The five patient columns use all patients in the cohort. All entries after the mechanism are percentages except mean R.")
+note("Any row removed includes raw deletions without a change in daily inputs. Node loss and value change count patients losing a daily node and patients with a changed value at a retained node, respectively. They may overlap. Value only excludes node loss. Any node change counts the union once per patient per mask.")
+summaries = data("TableS12_information_loss")
+mask_rows = data("S12_mask_aggregates")
+assert len(mask_rows) == 810 and len(summaries) == 27
+mechs = {"random_timestamp": "Timestamp", "day": "Day", "panel_day": "Panel-day"}
+s12_cols = ["raw_removed_pct", "nodes_lost_pct", "patients_raw_pct", "patients_lost_pct",
+            "patients_changed_value_pct", "patients_value_only_pct", "patients_affected_pct"]
+s12_head = ["Mechanism", "Nominal\n%", "Records\nremoved", "Nodes\nlost", "Any row\nremoved",
+            "Node\nloss", "Value\nchange", "Value\nonly", "Any node\nchange", "Mean R\nafter"]
+for i, site in enumerate(sites):
+    cohort = ["MIMIC-IV development", "MIMIC-IV test", "Anhui Chest Hospital"][i]
+    base = next(z for z in summaries if z["site"] == site)
+    sub(f"{'ABC'[i]}. {cohort} ({base['n']} patients, {base['raw_n']} records, "
+        f"{base['nodes_n']} nodes, R = {val(base['mean_R_natural'])})")
+    s12_rows = []
+    for mechanism, label in mechs.items():
+        for rate in (25, 50, 75):
+            z = one("TableS12_information_loss", site=site, mechanism=mechanism, nominal_pct=rate)
+            masks = [m for m in mask_rows if m["site"] == site and m["mechanism"] == mechanism
+                     and m["nominal_pct"] == str(rate)]
+            assert sorted(int(m["mask"]) for m in masks) == list(range(30))
+            for key in z.keys() - {"site", "mechanism", "nominal_pct"}:
+                average = math.fsum(float(m[key]) for m in masks) / len(masks)
+                assert math.isclose(float(z[key]), average, rel_tol=1e-11, abs_tol=1e-11)
+            for m in masks:
+                assert abs(float(m["patients_lost_pct"]) + float(m["patients_value_only_pct"])
+                           - float(m["patients_affected_pct"])) < 1e-9
+                assert float(m["patients_affected_pct"]) <= float(m["patients_raw_pct"]) + 1e-9
+                for key, num, den in [("raw_removed_pct", "raw_removed_n", "raw_n"),
+                                      ("nodes_lost_pct", "nodes_lost_n", "nodes_n")]:
+                    assert abs(float(m[key]) - 100*float(m[num])/float(m[den])) < 1e-9
+            s12_rows.append([label, str(rate)] + [val(z[k], 2) for k in s12_cols] + [val(z["mean_R_after"])])
+    table(s12_head, s12_rows)
+    principal = [m for m in mask_rows if m["site"] == site and m["nominal_pct"] == "75"
+                 and m["mechanism"] in ("day", "panel_day")]
+    assert len(principal) == 60
+    def average_of(key, decimals=2):
+        return val(math.fsum(float(m[key]) for m in principal) / 60, decimals)
+    note("Principal stress test (60 masks at 75% day or panel-day deletion). "
+         f"Raw records removed {average_of('raw_removed_pct')}%, nodes lost {average_of('nodes_lost_pct')}%, "
+         f"patients with any node change {average_of('patients_affected_pct')}%, "
+         f"value change only {average_of('patients_value_only_pct')}%, mean R {average_of('mean_R_after', 3)}.")
+
 if __name__ == "__main__":
     validate()
-    assert len(panels) == 94 and len(pages) == 11
+    assert len(panels) == 97 and len(pages) == 12
     rendered = "\n".join(lines).rstrip() + "\n"
     if sys.argv[1:] == ["--check"]:
         archived = D / "Supplementary_tables.md"
         if archived.read_text(encoding="utf-8") != rendered:
             raise SystemExit("Rendered tables differ from the archived version.")
-        print("S1-S11 checked: 94 panels match the archived report.")
+        print("S1-S12 checked: 97 panels match the archived report.")
     elif len(sys.argv) == 1:
         OUTPUT.parent.mkdir(exist_ok=True)
         OUTPUT.write_text(rendered, encoding="utf-8")

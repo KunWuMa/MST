@@ -4,7 +4,7 @@ Browse the study results by table number. These tables are generated from the [a
 
 **Reading the estimates.** Brier scores and Brier differences in S3–S8 and S11 A–C are multiplied by 1000. A negative paired difference favors the first model for Brier. Parentheses around interval limits denote 95% bootstrap intervals. Development results average two out-of-fold repetitions. Hospital results are exploratory given 12 deaths.
 
-[S1](#s1) | [S2](#s2) | [S3](#s3) | [S4](#s4) | [S5](#s5) | [S6](#s6) | [S7](#s7) | [S8](#s8) | [S9](#s9) | [S10](#s10) | [S11](#s11)
+[S1](#s1) | [S2](#s2) | [S3](#s3) | [S4](#s4) | [S5](#s5) | [S6](#s6) | [S7](#s7) | [S8](#s8) | [S9](#s9) | [S10](#s10) | [S11](#s11) | [S12](#s12)
 
 ## S1
 
@@ -1493,3 +1493,59 @@ A and B show deaths flagged at each budget. C reports sensitivity differences in
 **E. Variation after repartitioning and refitting**
 
 Augmented minus plain GRU-D, mean absolute change in OOF risk across refits (unscaled, 95% CI): 0.00106 (0.00045, 0.00174)
+
+## S12
+
+### S12. Realized Information Loss under Simulated Laboratory Report Deletion
+
+Each row averages 30 masks. Records removed and nodes lost use the baseline totals in the panel heading. The five patient columns use all patients in the cohort. All entries after the mechanism are percentages except mean R.
+
+Any row removed includes raw deletions without a change in daily inputs. Node loss and value change count patients losing a daily node and patients with a changed value at a retained node, respectively. They may overlap. Value only excludes node loss. Any node change counts the union once per patient per mask.
+
+**A. MIMIC-IV development (4805 patients, 116615 records, 80423 nodes, R = 0.696)**
+
+| Mechanism | Nominal % | Records removed | Nodes lost | Any row removed | Node loss | Value change | Value only | Any node change | Mean R after |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Timestamp | 25 | 17.79 | 10.76 | 93.41 | 78.53 | 48.75 | 13.03 | 91.56 | 0.567 |
+| Timestamp | 50 | 35.58 | 23.55 | 97.49 | 94.43 | 57.60 | 2.96 | 97.39 | 0.414 |
+| Timestamp | 75 | 53.38 | 39.03 | 97.89 | 97.37 | 57.57 | 0.52 | 97.89 | 0.229 |
+| Day | 25 | 17.75 | 14.29 | 40.81 | 33.89 | 11.90 | 6.64 | 40.53 | 0.525 |
+| Day | 50 | 35.52 | 28.75 | 69.60 | 61.51 | 22.80 | 7.80 | 69.32 | 0.352 |
+| Day | 75 | 53.47 | 43.50 | 88.24 | 82.96 | 32.93 | 5.14 | 88.10 | 0.176 |
+| Panel-day | 25 | 17.84 | 14.34 | 60.81 | 53.35 | 15.78 | 7.15 | 60.50 | 0.524 |
+| Panel-day | 50 | 35.62 | 28.75 | 86.49 | 81.18 | 27.91 | 5.13 | 86.31 | 0.352 |
+| Panel-day | 75 | 53.43 | 43.42 | 95.72 | 93.86 | 36.62 | 1.81 | 95.67 | 0.177 |
+
+Principal stress test (60 masks at 75% day or panel-day deletion). Raw records removed 53.45%, nodes lost 43.46%, patients with any node change 91.89%, value change only 3.48%, mean R 0.176.
+
+**B. MIMIC-IV test (1228 patients, 30381 records, 20706 nodes, R = 0.705)**
+
+| Mechanism | Nominal % | Records removed | Nodes lost | Any row removed | Node loss | Value change | Value only | Any node change | Mean R after |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Timestamp | 25 | 17.90 | 10.73 | 93.02 | 77.95 | 48.85 | 13.25 | 91.20 | 0.575 |
+| Timestamp | 50 | 35.84 | 23.49 | 96.78 | 93.71 | 57.71 | 2.95 | 96.67 | 0.422 |
+| Timestamp | 75 | 53.74 | 39.04 | 97.16 | 96.59 | 57.50 | 0.56 | 97.16 | 0.234 |
+| Day | 25 | 18.00 | 14.34 | 40.66 | 33.88 | 11.64 | 6.53 | 40.41 | 0.532 |
+| Day | 50 | 35.85 | 28.83 | 69.29 | 61.43 | 22.19 | 7.59 | 69.02 | 0.357 |
+| Day | 75 | 53.97 | 43.62 | 87.49 | 82.44 | 32.67 | 4.94 | 87.38 | 0.179 |
+| Panel-day | 25 | 17.81 | 14.22 | 60.46 | 53.05 | 15.76 | 7.16 | 60.20 | 0.533 |
+| Panel-day | 50 | 35.65 | 28.73 | 85.82 | 80.90 | 27.07 | 4.83 | 85.72 | 0.359 |
+| Panel-day | 75 | 53.72 | 43.64 | 95.10 | 93.39 | 35.60 | 1.69 | 95.08 | 0.179 |
+
+Principal stress test (60 masks at 75% day or panel-day deletion). Raw records removed 53.85%, nodes lost 43.63%, patients with any node change 91.23%, value change only 3.32%, mean R 0.179.
+
+**C. Anhui Chest Hospital (322 patients, 4414 records, 3241 nodes, R = 0.226)**
+
+| Mechanism | Nominal % | Records removed | Nodes lost | Any row removed | Node loss | Value change | Value only | Any node change | Mean R after |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Timestamp | 25 | 12.37 | 6.25 | 45.27 | 35.48 | 17.33 | 8.75 | 44.22 | 0.181 |
+| Timestamp | 50 | 24.79 | 13.04 | 55.35 | 47.99 | 23.37 | 7.14 | 55.13 | 0.132 |
+| Timestamp | 75 | 37.14 | 20.73 | 58.48 | 52.16 | 25.72 | 6.23 | 58.40 | 0.076 |
+| Day | 25 | 12.77 | 7.90 | 20.30 | 16.41 | 5.92 | 3.89 | 20.30 | 0.169 |
+| Day | 50 | 25.42 | 15.57 | 36.53 | 30.52 | 12.33 | 6.01 | 36.53 | 0.113 |
+| Day | 75 | 37.05 | 23.16 | 49.37 | 42.88 | 18.17 | 6.49 | 49.37 | 0.058 |
+| Panel-day | 25 | 12.18 | 7.84 | 26.59 | 22.54 | 6.90 | 4.06 | 26.59 | 0.169 |
+| Panel-day | 50 | 24.82 | 15.73 | 42.90 | 37.51 | 13.29 | 5.39 | 42.90 | 0.112 |
+| Panel-day | 75 | 37.44 | 23.58 | 53.30 | 47.62 | 19.04 | 5.68 | 53.30 | 0.055 |
+
+Principal stress test (60 masks at 75% day or panel-day deletion). Raw records removed 37.24%, nodes lost 23.37%, patients with any node change 51.34%, value change only 6.09%, mean R 0.057.

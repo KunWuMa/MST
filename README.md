@@ -6,7 +6,7 @@ This repository contains the analysis code and aggregate results for the retrosp
 
 ## Start here
 
-**[Browse Tables S1–S11 in the browser](results/Supplementary_tables.md)** · [Figures 2–5](figures/png/) · [All aggregate CSV files](results/) · [Analysis code](analysis/)
+**[Browse Tables S1–S12 in the browser](results/Supplementary_tables.md)** · [Figures 2–5](figures/png/) · [All aggregate CSV files](results/) · [Analysis code](analysis/)
 
 - **Readers** can inspect the tables and figures on GitHub without installing software or requesting clinical records.
 - **Reviewers** can follow the links below to the unrounded results. Run the public checks to regenerate the tables and figures from the CSVs.
@@ -28,7 +28,7 @@ python analysis/supplement_tables.py --check
 python analysis/supplement_tables.py
 ~~~
 
-The first script invocation checks the aggregate tables, compares the rendered text with the published report and fails on a difference. The second writes an editable copy to `work/Supplementary_tables.md`. It does not overwrite archived results. The 94 result panels exclude the navigation table in the Word supplement. Selection counts and sensitivity cohort sizes are descriptive study records. This check does not re-extract patients or refit models.
+The first script invocation checks the aggregate tables, compares the rendered text with the published report and fails on a difference. The second writes an editable copy to `work/Supplementary_tables.md`. It does not overwrite archived results. The 97 result panels exclude the navigation table in the Word supplement. Selection counts and sensitivity cohort sizes are descriptive study records. This check does not re-extract patients or refit models.
 
 ### Reproduce the results figures
 
@@ -72,6 +72,15 @@ Each table number opens its results. The file links open the source estimates. T
 | [S9](results/Supplementary_tables.md#s9) | Frozen thresholds for 10% and 20% source targets | [Cutoffs](results/Table_strict_source_thresholds.csv), [alerts](results/Table_frozen_alerts.csv), [pairs](results/Table_frozen_alerts_paired.csv) |
 | [S10](results/Supplementary_tables.md#s10) | Equal budgets from 5% to 30% | [Matched alerts](results/Table_matched_burden.csv), [pairs](results/Table_matched_burden_paired.csv) |
 | [S11](results/Supplementary_tables.md#s11) | Repeat availability, controls and refitting | [Strata](results/Table_native_R_stratified.csv), [controls](results/Table_E1_natural_models.csv), [refit variability](results/Table_E5_retraining_drift_paired.csv) |
+| [S12](results/Supplementary_tables.md#s12) | Realized report loss and daily input changes | [27 conditions](results/TableS12_information_loss.csv), [810 cohort-level mask summaries](results/S12_mask_aggregates.csv), [calculation](analysis/information_loss.py) |
+
+### Checking realized input loss
+
+For Table S12, each row of the mask file describes a complete cohort under one deletion mask. No individual masks or clinical records are distributed. The nominal deletion probability targets follow-up groups. Raw loss divides removed rows by all retained baseline laboratory rows, including protected first specimens and duplicates. Node loss divides newly missing patient–day–variable cells by the observed baseline cells. A changed value is a numerical change at a node that remains observed, before neural preprocessing.
+
+The patient percentages use the full cohort. A patient with a removed row may have unchanged daily inputs. Any node change equals node loss plus value change without node loss. Patients can have both a lost node and a changed retained value, so the two inclusive percentages must not be added. R is the mean patient repeat-availability index. Table 1 reports a median. Each patient contributes once per mask, regardless of cross-validation repetitions.
+
+The public check averages all 30 masks for each combination of site, mechanism and nominal percentage. To reproduce Section 3.2, average the 60 rows per cohort with nominal_pct = 75 and mechanism equal to day or panel_day. The timestamp masks are excluded from that contrast. Each group of 30 is descriptive and shares the original cohort.
 
 ### How to read the CSV files
 
@@ -105,6 +114,7 @@ python prepare.py
 python run_stability.py
 python train.py
 python evaluate.py
+python information_loss.py
 python summarize.py
 python calibration_uncertainty.py
 python train_summary_aug.py
@@ -117,6 +127,8 @@ python supplement_metrics.py
 python sensitivity.py
 python sensitivity_stress.py
 ~~~
+
+To recompute S12 from authorized caches after evaluate.py, run [information_loss.py](analysis/information_loss.py) from analysis/. It replays the shared evaluation masks, checks the resulting R values against the saved predictions' availability arrays and verifies node totals and patient input changes against the archived scenario counts. The two S12 outputs are written to `work/supplement/`. No new model training is needed when the original caches are available.
 
 The [supplement analysis](analysis/supplement_metrics.py) reads the local fit and prediction caches, reconstructs the timestamp deletions for both augmented summary models and checks their predictions against three saved conditions. It fits calibration within each mask and repetition. It reuses available natural slope intervals from calibration_uncertainty.py and computes the remaining intervals with shared patient draws. Its three CSV outputs go to `work/supplement/`. Compare these files with their namesakes in results/. Model fitting and bootstrap estimation require authorized inputs. Only the public checks above run on aggregate results alone.
 
