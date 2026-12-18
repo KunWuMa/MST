@@ -1592,7 +1592,7 @@ Augmented minus plain GRU-D, mean absolute change in OOF risk across refits (uns
 
 ## S12
 
-### S12. Realized Information Loss under Simulated Laboratory Report Deletion
+### S12. Realized Input Loss under Simulated Laboratory Report Deletion
 
 Each row averages 30 masks. Records removed and nodes lost use the baseline totals in the panel heading. The five patient columns use all patients in the cohort. All entries after the mechanism are percentages except mean R.
 

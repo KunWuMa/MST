@@ -295,7 +295,7 @@ sub('E. Variation after repartitioning and refitting')
 note('Augmented minus plain GRU-D, mean absolute change in OOF risk across refits (unscaled, 95% CI): ' + ci(one('Table_E5_retraining_drift_paired', comparison='Aug - Plain'), 5, 1, 'difference'))
 
 
-h("Table S12. Realized Information Loss under Simulated Laboratory Report Deletion")
+h("Table S12. Realized Input Loss under Simulated Laboratory Report Deletion")
 note("Each row averages 30 masks. Records removed and nodes lost use the baseline totals in the panel heading. The five patient columns use all patients in the cohort. All entries after the mechanism are percentages except mean R.")
 note("Any row removed includes raw deletions without a change in daily inputs. Node loss and value change count patients losing a daily node and patients with a changed value at a retained node, respectively. They may overlap. Value only excludes node loss. Any node change counts the union once per patient per mask.")
 summaries = data("TableS12_information_loss")

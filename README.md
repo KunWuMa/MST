@@ -6,7 +6,7 @@ This repository contains the analysis code and aggregate results for the retrosp
 
 ## Start here
 
-**[Browse Tables S1–S12 in the browser](results/Supplementary_tables.md)** · [Figures 2–5](figures/png/) · [All aggregate CSV files](results/) · [Analysis code](analysis/)
+**[Browse Tables S1–S12 in the browser](results/Supplementary_tables.md)** · [Figures 2–5](figures/png/) · [Figures S1–S4](#supplementary-figures) · [All aggregate CSV files](results/) · [Analysis code](analysis/)
 
 - **Readers** can inspect the tables and figures on GitHub without installing software or requesting clinical records.
 - **Reviewers** can follow the links below to the unrounded results. Run the public checks to regenerate the tables and figures from the CSVs.
@@ -33,15 +33,31 @@ The audit checks the arithmetic of the published tables and writes work/audit/pu
 
 ### Reproduce the results figures
 
-Use Python 3.9.19 with the versions in requirements.txt. Run these commands from the repository root. The plotting script reads only published aggregate tables. Arial was used in the manuscript. Matplotlib may substitute a font on other systems.
+Use Python 3.9.19 with the versions in requirements.txt. Run these commands from the repository root. Both plotting scripts read only published aggregate tables. Arial was used in the manuscript. Matplotlib may substitute a font on other systems.
 
 ~~~sh
 python -m pip install -r requirements.txt
 python analysis/verify_statistics.py
 python analysis/plot_results.py
+python analysis/plot_supplement.py
 ~~~
 
 The statistical checks compare bootstrap multiplicities against literal resampling, including ties and repeated patients. Figures 2–5 are written to figures/png and figures/pdf. Figure 1 is a conceptual schematic. The manuscript and supplementary Word files are not distributed here.
+
+### Supplementary figures
+
+Open the PNG for a quick comparison or the vector PDF for closer inspection. Run [plot_supplement.py](analysis/plot_supplement.py) from the repository root with the command above to rebuild all four figures from public aggregates.
+
+| Figure | Comparison | Files | Source tables |
+| --- | --- | --- | --- |
+| S1 | Natural and stressed Brier scores for five GRU-D training conditions | [PNG](figures/png/Figure_S1.png) · [PDF](figures/pdf/Figure_S1.pdf) | [S5](results/Supplementary_tables.md#s5) |
+| S2 | Change in Brier score by mechanism, probability and cohort | [PNG](figures/png/Figure_S2.png) · [PDF](figures/pdf/Figure_S2.pdf) | [S7a–i](results/Supplementary_tables.md#s7) |
+| S3 | Alert rate and sensitivity for deaths under 0-, 1- and 2-day delays | [PNG](figures/png/Figure_S3.png) · [PDF](figures/pdf/Figure_S3.pdf) | [S9d and S9f](results/Supplementary_tables.md#s9) |
+| S4 | Observed nodes lost and patients with changed inputs | [PNG](figures/png/Figure_S4.png) · [PDF](figures/pdf/Figure_S4.pdf) | [S12](results/Supplementary_tables.md#s12) |
+
+Figures S1 and S2 use [model metrics](results/Supplement_metrics.csv). Figure S1 averages the 60 whole-day and panel-day masks at 75% deletion for its stress comparison. In Figure S2, each cell averages 30 masks. Negative values indicate lower error than with natural inputs.
+
+Figure S3 uses [frozen alerts](results/Table_frozen_alerts.csv) at the 20% source target. Alert rates use the whole cohort, whereas sensitivity uses only deaths. Figure S4 averages the day and panel-day rows of [realized input loss](results/TableS12_information_loss.csv) at each probability. The markers for nominal deletion refer to eligible groups. The observed loss denominator includes protected nodes.
 
 ## Map from the paper to results
 
