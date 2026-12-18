@@ -24,11 +24,12 @@ To check the supplement alone, use Python 3.9 with pandas 2.2.3 and NumPy 1.26.3
 
 ~~~sh
 python -m pip install numpy==1.26.3 pandas==2.2.3
+python analysis/audit_tables.py
 python analysis/supplement_tables.py --check
 python analysis/supplement_tables.py
 ~~~
 
-The first script invocation checks the aggregate tables, compares the rendered text with the published report and fails on a difference. The second writes an editable copy to `work/Supplementary_tables.md`. It does not overwrite archived results. The 97 result panels exclude the navigation table in the Word supplement. Selection counts and sensitivity cohort sizes are descriptive study records. This check does not re-extract patients or refit models.
+The audit checks the arithmetic of the published tables and writes work/audit/public_checks.csv. The --check invocation compares all rendered panels with the published report. The final command writes an editable copy to `work/Supplementary_tables.md`. It does not overwrite archived results. The 101 result panels exclude the navigation table in the Word supplement. Selection counts and sensitivity cohort sizes are descriptive study records. This check does not re-extract patients or refit models.
 
 ### Reproduce the results figures
 
@@ -63,7 +64,7 @@ Each table number opens its results. The file links open the source estimates. T
 | --- | --- | --- |
 | [S1](results/Supplementary_tables.md#s1) | Study population and exclusions | [Selection](results/TableS1_selection.csv) |
 | [S2](results/Supplementary_tables.md#s2) | Three cohorts, natural input, fixed mask and mean stress | [Calibration and skill](results/Supplement_metrics.csv), [27 natural slope intervals](results/Supplement_slopes.csv) |
-| [S3](results/Supplementary_tables.md#s3) | Coverage and conditional performance after delay | [Gates](results/Table_gate_performance.csv), [coverage](results/Table_gate_coverage.csv) |
+| [S3](results/Supplementary_tables.md#s3) | Figure 5, gated and ungated performance | [All 72 rows and CIs](results/TableS3_figure5.csv), [Gates](results/Table_gate_performance.csv), [coverage](results/Table_gate_coverage.csv) |
 | [S4](results/Supplementary_tables.md#s4) | Exact 72 hours, relaxed eligibility and discordant records | [Refits](results/Table_E8_refit_stress_paired.csv), [record exclusions](results/discordant_record_refit.csv) |
 | [S5](results/Supplementary_tables.md#s5) | Five GRU-D training conditions and paired contrasts | [Full metrics](results/Supplement_metrics.csv), [ablation pairs](results/Table_paired_patient_bootstrap.csv), [primary pairs](results/Table_augmented_and_fusion_paired.csv) |
 | [S6](results/Supplementary_tables.md#s6) | Augmented minus plain GRU-D and availability minus fixed fusion | [Primary intervals](results/Table_augmented_and_fusion_paired.csv), [additional Brier pairs including delays](results/Supplement_paired_Brier.csv) |
@@ -73,6 +74,14 @@ Each table number opens its results. The file links open the source estimates. T
 | [S10](results/Supplementary_tables.md#s10) | Equal budgets from 5% to 30% | [Matched alerts](results/Table_matched_burden.csv), [pairs](results/Table_matched_burden_paired.csv) |
 | [S11](results/Supplementary_tables.md#s11) | Repeat availability, controls and refitting | [Strata](results/Table_native_R_stratified.csv), [controls](results/Table_E1_natural_models.csv), [refit variability](results/Table_E5_retraining_drift_paired.csv) |
 | [S12](results/Supplementary_tables.md#s12) | Realized report loss and daily input changes | [27 conditions](results/TableS12_information_loss.csv), [810 cohort-level mask summaries](results/S12_mask_aggregates.csv), [calculation](analysis/information_loss.py) |
+
+### Internal consistency and Figure 5
+
+The [public audit](analysis/audit_tables.py) checks natural Brier scores against patient-count-weighted strata, the two 30-mask means against the 60-mask estimate, paired Brier differences against absolute scores, and the arithmetic of alert counts and sensitivity differences. Use unrounded data. For example, the hospital first-value spline gives 36.784006 on the Brier × 1000 scale, which rounds to 36.78. Weighting rounded cells instead gives 36.788106. [Weighted checks](results/Audit_S11_weighted.csv) cover all nine primary models.
+
+In [S3a–c](results/Supplementary_tables.md#s3), minimum_K = 0 denotes no gate. A threshold of 4 or 6 retains patients with at least that many distinct test variables. Scores and 95% intervals are computed within the retained set. In the hospital cohort after two days of delay, the AUROC calculation used 1995 and 1996 valid bootstrap draws at K ≥ 4 and K ≥ 6, respectively. In S9e, a fixed cutoff with no flagged deaths gives a degenerate empirical interval. Population sensitivity can still be positive.
+
+Replaying threshold decisions needs the [controlled-input audit](analysis/audit_predictions.py) and locally generated prediction caches. After the authorized pipeline below, run python analysis/audit_predictions.py from the repository root with assertions enabled. The script checks the calibration quantiles against 126 cutoffs, applies them to the appropriate folds or final model and recomputes 216 rows of alert estimates and intervals. The 18 final cutoffs apply separately to both evaluation cohorts. It also recomputes top-k counts from the original rankings and checks matched-budget intervals against saved joint bootstrap draws. See [audit discrepancies](results/Audit_checks.csv) for the comparison counts and largest absolute differences. Counts refer to numeric comparisons, including repeated cutoffs and patient-level K checks. The audit reads the published CSVs and writes only aggregate tables under work/audit/.
 
 ### Checking realized input loss
 

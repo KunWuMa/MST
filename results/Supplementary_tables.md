@@ -155,29 +155,121 @@ Browse the study results by table number. These tables are generated from the [a
 
 ## S3
 
-### S3. Prediction coverage and conditional performance
+### S3a. Coverage and predictive performance in MIMIC-IV development
 
-**A. One-day delay**
+K counts distinct laboratory variables available at prediction. Both gates retained everyone without added delay. Intervals are conditional on patients scored under that gate. A gate can change the case mix.
 
-| Cohort | Min. K | Retained n / deaths | Kept (%) | Unscored / all deaths | Brier × 1000 (95% CI) | AUROC (95% CI) |
+**A. One-day reporting delay**
+
+| Gate | Model | Scored n / deaths | Kept (%) | Unscored / all deaths | Brier × 1000 (95% CI) | AUROC (95% CI) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Dev. OOF | 4 | 4773 / 390 | 99.3 | 2 / 392 | 67.59 (62.29, 72.81) | 0.778 (0.755, 0.802) |
-| Dev. OOF | 6 | 4749 / 387 | 98.8 | 5 / 392 | 67.46 (62.14, 73.08) | 0.778 (0.752, 0.802) |
-| MIMIC test | 4 | 1222 / 89 | 99.5 | 0 / 89 | 65.28 (54.74, 76.37) | 0.726 (0.677, 0.776) |
-| MIMIC test | 6 | 1217 / 89 | 99.1 | 0 / 89 | 65.52 (55.41, 76.73) | 0.726 (0.677, 0.775) |
-| Hospital | 4 | 319 / 12 | 99.1 | 0 / 12 | 39.87 (23.93, 58.65) | 0.676 (0.560, 0.789) |
-| Hospital | 6 | 314 / 11 | 97.5 | 1 / 12 | 37.84 (21.90, 56.02) | 0.663 (0.543, 0.785) |
+| None | First-value spline | 4805 / 392 | 100.0 | 0 / 392 | 69.58 (63.79, 75.27) | 0.768 (0.744, 0.792) |
+| None | Aug. summary LR | 4805 / 392 | 100.0 | 0 / 392 | 71.35 (65.04, 77.21) | 0.732 (0.706, 0.759) |
+| None | Aug. GRU-D | 4805 / 392 | 100.0 | 0 / 392 | 67.54 (62.22, 72.78) | 0.778 (0.753, 0.803) |
+| None | Availability fusion | 4805 / 392 | 100.0 | 0 / 392 | 68.31 (62.63, 73.89) | 0.775 (0.750, 0.800) |
+| K ≥ 4 | First-value spline | 4773 / 390 | 99.3 | 2 / 392 | 69.64 (63.89, 75.41) | 0.770 (0.746, 0.793) |
+| K ≥ 4 | Aug. summary LR | 4773 / 390 | 99.3 | 2 / 392 | 71.41 (65.43, 77.48) | 0.734 (0.709, 0.758) |
+| K ≥ 4 | Aug. GRU-D | 4773 / 390 | 99.3 | 2 / 392 | 67.59 (62.29, 72.81) | 0.778 (0.755, 0.802) |
+| K ≥ 4 | Availability fusion | 4773 / 390 | 99.3 | 2 / 392 | 68.37 (62.78, 73.98) | 0.777 (0.753, 0.799) |
+| K ≥ 6 | First-value spline | 4749 / 387 | 98.8 | 5 / 392 | 69.46 (63.90, 75.51) | 0.770 (0.746, 0.793) |
+| K ≥ 6 | Aug. summary LR | 4749 / 387 | 98.8 | 5 / 392 | 71.14 (65.19, 77.42) | 0.738 (0.713, 0.762) |
+| K ≥ 6 | Aug. GRU-D | 4749 / 387 | 98.8 | 5 / 392 | 67.46 (62.14, 73.08) | 0.778 (0.752, 0.802) |
+| K ≥ 6 | Availability fusion | 4749 / 387 | 98.8 | 5 / 392 | 68.21 (62.78, 74.21) | 0.776 (0.751, 0.800) |
 
-**B. Two-day delay**
+**B. Two-day reporting delay**
 
-| Cohort | Min. K | Retained n / deaths | Kept (%) | Unscored / all deaths | Brier × 1000 (95% CI) | AUROC (95% CI) |
+| Gate | Model | Scored n / deaths | Kept (%) | Unscored / all deaths | Brier × 1000 (95% CI) | AUROC (95% CI) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Dev. OOF | 4 | 2352 / 219 | 48.9 | 173 / 392 | 77.91 (70.30, 85.90) | 0.764 (0.734, 0.793) |
-| Dev. OOF | 6 | 2103 / 199 | 43.8 | 193 / 392 | 78.69 (70.25, 87.80) | 0.766 (0.734, 0.797) |
-| MIMIC test | 4 | 635 / 52 | 51.7 | 37 / 89 | 75.94 (60.86, 91.30) | 0.689 (0.614, 0.760) |
-| MIMIC test | 6 | 569 / 48 | 46.3 | 41 / 89 | 77.01 (61.72, 93.95) | 0.704 (0.630, 0.772) |
-| Hospital | 4 | 161 / 6 | 50.0 | 6 / 12 | 40.62 (19.00, 67.88) | 0.727 (0.613, 0.844) |
-| Hospital | 6 | 155 / 6 | 48.1 | 6 / 12 | 41.38 (19.03, 68.03) | 0.737 (0.622, 0.849) |
+| None | First-value spline | 4805 / 392 | 100.0 | 0 / 392 | 71.79 (65.33, 77.90) | 0.692 (0.664, 0.719) |
+| None | Aug. summary LR | 4805 / 392 | 100.0 | 0 / 392 | 76.37 (69.16, 82.99) | 0.589 (0.557, 0.621) |
+| None | Aug. GRU-D | 4805 / 392 | 100.0 | 0 / 392 | 73.84 (68.53, 79.01) | 0.692 (0.666, 0.717) |
+| None | Availability fusion | 4805 / 392 | 100.0 | 0 / 392 | 71.79 (65.33, 77.90) | 0.692 (0.664, 0.719) |
+| K ≥ 4 | First-value spline | 2352 / 219 | 48.9 | 173 / 392 | 78.06 (69.80, 86.55) | 0.770 (0.740, 0.801) |
+| K ≥ 4 | Aug. summary LR | 2352 / 219 | 48.9 | 173 / 392 | 82.67 (73.39, 92.35) | 0.681 (0.643, 0.719) |
+| K ≥ 4 | Aug. GRU-D | 2352 / 219 | 48.9 | 173 / 392 | 77.91 (70.30, 85.90) | 0.764 (0.734, 0.793) |
+| K ≥ 4 | Availability fusion | 2352 / 219 | 48.9 | 173 / 392 | 78.06 (69.80, 86.55) | 0.770 (0.740, 0.801) |
+| K ≥ 6 | First-value spline | 2103 / 199 | 43.8 | 193 / 392 | 78.98 (70.22, 88.42) | 0.771 (0.740, 0.802) |
+| K ≥ 6 | Aug. summary LR | 2103 / 199 | 43.8 | 193 / 392 | 83.18 (73.00, 93.54) | 0.706 (0.670, 0.740) |
+| K ≥ 6 | Aug. GRU-D | 2103 / 199 | 43.8 | 193 / 392 | 78.69 (70.25, 87.80) | 0.766 (0.734, 0.797) |
+| K ≥ 6 | Availability fusion | 2103 / 199 | 43.8 | 193 / 392 | 78.98 (70.22, 88.42) | 0.771 (0.740, 0.802) |
+
+### S3b. Coverage and predictive performance in MIMIC-IV test
+
+K counts distinct laboratory variables available at prediction. Both gates retained everyone without added delay. Intervals are conditional on patients scored under that gate. A gate can change the case mix.
+
+**A. One-day reporting delay**
+
+| Gate | Model | Scored n / deaths | Kept (%) | Unscored / all deaths | Brier × 1000 (95% CI) | AUROC (95% CI) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| None | First-value spline | 1228 / 89 | 100.0 | 0 / 89 | 65.71 (54.96, 76.98) | 0.730 (0.679, 0.781) |
+| None | Aug. summary LR | 1228 / 89 | 100.0 | 0 / 89 | 66.18 (54.71, 78.16) | 0.702 (0.655, 0.748) |
+| None | Aug. GRU-D | 1228 / 89 | 100.0 | 0 / 89 | 65.00 (54.78, 76.03) | 0.726 (0.675, 0.778) |
+| None | Availability fusion | 1228 / 89 | 100.0 | 0 / 89 | 64.83 (54.15, 76.08) | 0.737 (0.688, 0.788) |
+| K ≥ 4 | First-value spline | 1222 / 89 | 99.5 | 0 / 89 | 66.03 (54.85, 77.40) | 0.729 (0.678, 0.777) |
+| K ≥ 4 | Aug. summary LR | 1222 / 89 | 99.5 | 0 / 89 | 66.50 (54.83, 78.42) | 0.701 (0.653, 0.746) |
+| K ≥ 4 | Aug. GRU-D | 1222 / 89 | 99.5 | 0 / 89 | 65.28 (54.74, 76.37) | 0.726 (0.677, 0.776) |
+| K ≥ 4 | Availability fusion | 1222 / 89 | 99.5 | 0 / 89 | 65.14 (54.13, 76.58) | 0.736 (0.688, 0.783) |
+| K ≥ 6 | First-value spline | 1217 / 89 | 99.1 | 0 / 89 | 66.29 (55.63, 77.87) | 0.728 (0.679, 0.778) |
+| K ≥ 6 | Aug. summary LR | 1217 / 89 | 99.1 | 0 / 89 | 66.77 (55.68, 79.22) | 0.700 (0.653, 0.747) |
+| K ≥ 6 | Aug. GRU-D | 1217 / 89 | 99.1 | 0 / 89 | 65.52 (55.41, 76.73) | 0.726 (0.677, 0.775) |
+| K ≥ 6 | Availability fusion | 1217 / 89 | 99.1 | 0 / 89 | 65.40 (54.97, 76.83) | 0.736 (0.687, 0.783) |
+
+**B. Two-day reporting delay**
+
+| Gate | Model | Scored n / deaths | Kept (%) | Unscored / all deaths | Brier × 1000 (95% CI) | AUROC (95% CI) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| None | First-value spline | 1228 / 89 | 100.0 | 0 / 89 | 67.56 (55.83, 79.90) | 0.661 (0.600, 0.720) |
+| None | Aug. summary LR | 1228 / 89 | 100.0 | 0 / 89 | 69.81 (57.12, 83.46) | 0.600 (0.535, 0.663) |
+| None | Aug. GRU-D | 1228 / 89 | 100.0 | 0 / 89 | 67.33 (56.76, 78.36) | 0.661 (0.601, 0.722) |
+| None | Availability fusion | 1228 / 89 | 100.0 | 0 / 89 | 67.56 (55.83, 79.90) | 0.661 (0.600, 0.720) |
+| K ≥ 4 | First-value spline | 635 / 52 | 51.7 | 37 / 89 | 76.33 (60.07, 92.68) | 0.704 (0.631, 0.771) |
+| K ≥ 4 | Aug. summary LR | 635 / 52 | 51.7 | 37 / 89 | 76.86 (59.43, 95.13) | 0.647 (0.568, 0.720) |
+| K ≥ 4 | Aug. GRU-D | 635 / 52 | 51.7 | 37 / 89 | 75.94 (60.86, 91.30) | 0.689 (0.614, 0.760) |
+| K ≥ 4 | Availability fusion | 635 / 52 | 51.7 | 37 / 89 | 76.33 (60.07, 92.68) | 0.704 (0.631, 0.771) |
+| K ≥ 6 | First-value spline | 569 / 48 | 46.3 | 41 / 89 | 78.03 (61.44, 96.51) | 0.723 (0.651, 0.791) |
+| K ≥ 6 | Aug. summary LR | 569 / 48 | 46.3 | 41 / 89 | 78.76 (60.28, 98.33) | 0.662 (0.588, 0.728) |
+| K ≥ 6 | Aug. GRU-D | 569 / 48 | 46.3 | 41 / 89 | 77.01 (61.72, 93.95) | 0.704 (0.630, 0.772) |
+| K ≥ 6 | Availability fusion | 569 / 48 | 46.3 | 41 / 89 | 78.03 (61.44, 96.51) | 0.723 (0.651, 0.791) |
+
+### S3c. Coverage and predictive performance in Anhui Chest Hospital
+
+K counts distinct laboratory variables available at prediction. Both gates retained everyone without added delay. Intervals are conditional on patients scored under that gate. A gate can change the case mix.
+
+**A. One-day reporting delay**
+
+| Gate | Model | Scored n / deaths | Kept (%) | Unscored / all deaths | Brier × 1000 (95% CI) | AUROC (95% CI) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| None | First-value spline | 322 / 12 | 100.0 | 0 / 12 | 36.95 (21.10, 56.81) | 0.726 (0.601, 0.831) |
+| None | Aug. summary LR | 322 / 12 | 100.0 | 0 / 12 | 33.39 (18.21, 52.21) | 0.648 (0.445, 0.837) |
+| None | Aug. GRU-D | 322 / 12 | 100.0 | 0 / 12 | 39.54 (24.11, 58.72) | 0.676 (0.558, 0.795) |
+| None | Availability fusion | 322 / 12 | 100.0 | 0 / 12 | 37.26 (21.57, 56.98) | 0.734 (0.615, 0.832) |
+| K ≥ 4 | First-value spline | 319 / 12 | 99.1 | 0 / 12 | 37.29 (20.97, 56.79) | 0.724 (0.603, 0.832) |
+| K ≥ 4 | Aug. summary LR | 319 / 12 | 99.1 | 0 / 12 | 33.71 (18.52, 51.73) | 0.645 (0.445, 0.836) |
+| K ≥ 4 | Aug. GRU-D | 319 / 12 | 99.1 | 0 / 12 | 39.87 (23.93, 58.65) | 0.676 (0.560, 0.789) |
+| K ≥ 4 | Availability fusion | 319 / 12 | 99.1 | 0 / 12 | 37.60 (21.32, 57.04) | 0.732 (0.614, 0.829) |
+| K ≥ 6 | First-value spline | 314 / 11 | 97.5 | 1 / 12 | 35.25 (19.46, 54.00) | 0.709 (0.578, 0.817) |
+| K ≥ 6 | Aug. summary LR | 314 / 11 | 97.5 | 1 / 12 | 31.07 (16.28, 48.12) | 0.695 (0.495, 0.871) |
+| K ≥ 6 | Aug. GRU-D | 314 / 11 | 97.5 | 1 / 12 | 37.84 (21.90, 56.02) | 0.663 (0.543, 0.785) |
+| K ≥ 6 | Availability fusion | 314 / 11 | 97.5 | 1 / 12 | 35.56 (19.64, 54.14) | 0.719 (0.596, 0.819) |
+
+**B. Two-day reporting delay**
+
+| Gate | Model | Scored n / deaths | Kept (%) | Unscored / all deaths | Brier × 1000 (95% CI) | AUROC (95% CI) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| None | First-value spline | 322 / 12 | 100.0 | 0 / 12 | 36.17 (19.63, 56.37) | 0.774 (0.667, 0.867) |
+| None | Aug. summary LR | 322 / 12 | 100.0 | 0 / 12 | 34.94 (18.31, 55.77) | 0.603 (0.426, 0.776) |
+| None | Aug. GRU-D | 322 / 12 | 100.0 | 0 / 12 | 38.10 (23.81, 55.80) | 0.697 (0.559, 0.827) |
+| None | Availability fusion | 322 / 12 | 100.0 | 0 / 12 | 36.17 (19.63, 56.37) | 0.774 (0.667, 0.867) |
+| K ≥ 4 | First-value spline | 161 / 6 | 50.0 | 6 / 12 | 38.68 (15.71, 67.40) | 0.698 (0.574, 0.816) |
+| K ≥ 4 | Aug. summary LR | 161 / 6 | 50.0 | 6 / 12 | 32.62 (12.20, 59.62) | 0.757 (0.443, 0.949) |
+| K ≥ 4 | Aug. GRU-D | 161 / 6 | 50.0 | 6 / 12 | 40.62 (19.00, 67.88) | 0.727 (0.613, 0.844) |
+| K ≥ 4 | Availability fusion | 161 / 6 | 50.0 | 6 / 12 | 38.68 (15.71, 67.40) | 0.698 (0.574, 0.816) |
+| K ≥ 6 | First-value spline | 155 / 6 | 48.1 | 6 / 12 | 39.83 (16.11, 68.32) | 0.702 (0.572, 0.823) |
+| K ≥ 6 | Aug. summary LR | 155 / 6 | 48.1 | 6 / 12 | 33.88 (11.13, 60.32) | 0.751 (0.407, 0.946) |
+| K ≥ 6 | Aug. GRU-D | 155 / 6 | 48.1 | 6 / 12 | 41.38 (19.03, 68.03) | 0.737 (0.622, 0.849) |
+| K ≥ 6 | Availability fusion | 155 / 6 | 48.1 | 6 / 12 | 39.83 (16.11, 68.32) | 0.702 (0.572, 0.823) |
+
+At two days, AUROC used 1995 valid draws at K ≥ 4 and 1996 at K ≥ 6. Both gates retained six deaths. All Brier intervals used 2000 draws.
 
 ## S4
 
@@ -1295,6 +1387,8 @@ Deaths denotes flagged deaths. False denotes nondeath alerts. Flips are changes 
 | Aug. summary LR | 3.1 | 1.00 (0.00, 3.00) | 8.3 | 9.00 | 9.6 (6.5, 13.0) |
 | Aug. summary XGB | 54.7 | 6.00 (2.00, 11.00) | 50.0 | 170.00 | 46.9 (41.3, 52.2) |
 
+In S9e, the first-value spline and availability fusion flagged zero deaths at a two-day delay. Resampling patients with fixed risks and cutoffs cannot generate a flagged death in this setting. A 0–0 count interval does not imply zero population sensitivity.
+
 ### S9g. Source thresholds and operational definitions
 
 **A. Source alert target of 10%**
@@ -1489,6 +1583,8 @@ A and B show deaths flagged at each budget. C reports sensitivity differences in
 | --- | ---: | ---: | ---: |
 | Age and sex | 0.588 | 0.538 | 0.733 |
 | Age, sex and observation mask | 0.605 | 0.573 | 0.699 |
+
+Use full-precision Brier values when weighting by stratum size. The hospital first-value spline gives 36.784006 on the displayed scale (36.78).
 
 **E. Variation after repartitioning and refitting**
 

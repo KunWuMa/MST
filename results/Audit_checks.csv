@@ -1,0 +1,21 @@
+check,comparisons,max_abs_error
+S3 K,12710,0.0
+S3 direct AUROC,72,2.220446049250313e-16
+S3 direct Brier,72,6.938893903907228e-17
+S3 conditional estimates and intervals,288,6.938893903907228e-17
+S3 coverage,384,0.0
+Figure 5 ungated,24,1.1102230246251565e-16
+S11 strata,243,0.0
+S11 weighted vs overall,27,2.7755575615628914e-17
+S11 direct vs overall,27,2.7755575615628914e-17
+S2 fixed mask,216,2.220446049250313e-16
+S2 60 masks,216,1.1102230246251565e-15
+S7 30 masks,432,6.661338147750939e-16
+S5 control Brier,18,9.020562075079397e-17
+S5 shrinkage,3,5.767955557622884e-17
+S9g thresholds,144,0.0
+S9 reconstructed alerts and intervals,3240,1.3877787807814457e-16
+S10 direct top-k,324,6.536993168992922e-13
+S10 alert count,648,0.0
+S10 matched estimates and intervals,2916,0.0
+S10 paired estimates and intervals,1728,0.0

@@ -163,15 +163,25 @@ for i, s in enumerate(sites):
                 sl = ci(one('slopes', site=s, model=m), 2, 1, 'slope')
             rows.append([names[m], val(z['calibration_in_the_large']), val(z['calibration_intercept']), sl, val(z['observed_expected']), val(z['BSS'])])
         table(['Model', 'CITL', 'Intercept', 'Slope (95% CI)' if not j else 'Slope', 'O/E', 'BSS'], rows)
-h('Table S3. Prediction coverage and conditional performance')
-for lag in [1, 2]:
-    sub(['A. One-day delay', 'B. Two-day delay'][lag - 1])
-    rows = []
-    for i, s in enumerate(sites):
-        for k in [4, 6]:
-            z = one('gate_performance', site=s, condition=f'latency_{lag}d', model='Aug', minimum_K=k)
-            rows.append([short[i], str(k), z['retained_n'] + ' / ' + z['retained_deaths'], percent(z['prediction_coverage']), z['rejected_deaths'] + ' / ' + z['eligible_deaths'], ci(z, 2, 1000, 'Brier', 'Brier_low', 'Brier_high'), ci(z, 3, 1, 'AUROC', 'AUROC_low', 'AUROC_high')])
-    table(['Cohort', 'Min.\nK', 'Retained\nn / deaths', 'Kept\n(%)', 'Unscored /\nall deaths', 'Brier × 1000\n(95% CI)', 'AUROC\n(95% CI)'], rows)
+for i, s in enumerate(sites):
+    cohort = ['MIMIC-IV development', 'MIMIC-IV test', 'Anhui Chest Hospital'][i]
+    h(f'Table S3{chr(97+i)}. Coverage and predictive performance in {cohort}')
+    note('K counts distinct laboratory variables available at prediction. Both gates retained everyone without added delay. Intervals are conditional on patients scored under that gate. A gate can change the case mix.')
+    for lag in [1, 2]:
+        sub(['A. One-day reporting delay', 'B. Two-day reporting delay'][lag-1])
+        rows = []
+        for k in [0, 4, 6]:
+            for model in ['Spline','Summary_LR_Aug','Aug','AdaptiveFusion']:
+                z = one('TableS3_figure5', site=s, condition=f'latency_{lag}d', model=model, minimum_K=k)
+                rows.append(['None' if not k else f'K ≥ {k}', names[model],
+                             z['retained_n'] + ' / ' + z['retained_deaths'], percent(z['prediction_coverage']),
+                             z['rejected_deaths'] + ' / ' + z['eligible_deaths'],
+                             ci(z, 2, 1000, 'Brier', 'Brier_low', 'Brier_high'),
+                             ci(z, 3, 1, 'AUROC', 'AUROC_low', 'AUROC_high')])
+        table(['Gate','Model','Scored\nn / deaths','Kept\n(%)','Unscored /\nall deaths',
+               'Brier × 1000\n(95% CI)','AUROC\n(95% CI)'],rows)
+    if s == 'hospital':
+        note('At two days, AUROC used 1995 valid draws at K ≥ 4 and 1996 at K ≥ 6. Both gates retained six deaths. All Brier intervals used 2000 draws.')
 h('Table S4. Independently refitted sensitivity analyses')
 rows = []
 for kind, s, label, n in [('exact72', 'test', 'Exact 72 hours, test', '1097 / 81'), ('relaxed4', 'test', 'At least 4 tests, test', '1230 / 89'), ('relaxed4', 'hospital', 'At least 4 tests, hospital', '337 / 12')]:
@@ -241,6 +251,7 @@ for i, s in enumerate(sites):
                 z = one('frozen_alerts', site=s, condition=cond, model=m, burden_target=b)
                 rows.append([names[m], percent(z['alert_rate']), ci(z, 2, 1, 'deaths_flagged', 'deaths_flagged_low', 'deaths_flagged_high'), percent(z['death_sensitivity']), val(z['false_alerts'], 2), ci(z, 1, 100, 'alert_flip_rate', 'alert_flip_rate_low', 'alert_flip_rate_high')])
             table(['Model', 'Alert %', 'Deaths (95% CI)', 'Sens. %', 'False', 'Flips % (95% CI)'], rows)
+note("In S9e, the first-value spline and availability fusion flagged zero deaths at a two-day delay. Resampling patients with fixed risks and cutoffs cannot generate a flagged death in this setting. A 0–0 count interval does not imply zero population sensitivity.")
 h('Table S9g. Source thresholds and operational definitions')
 for i, b in enumerate(['0.1', '0.2']):
     sub(['A. Source alert target of 10%', 'B. Source alert target of 20%'][i])
@@ -279,6 +290,7 @@ rows = []
 for name, lab in [('AgeSex_LR', 'Age and sex'), ('Mask_LR', 'Age, sex and observation mask')]:
     rows.append([lab] + [val(one('Table_E1_natural_models', site=s, model=name)['AUROC']) for s in sites])
 table(['Natural-input AUROC'] + short, rows)
+note('Use full-precision Brier values when weighting by stratum size. The hospital first-value spline gives 36.784006 on the displayed scale (36.78).')
 sub('E. Variation after repartitioning and refitting')
 note('Augmented minus plain GRU-D, mean absolute change in OOF risk across refits (unscaled, 95% CI): ' + ci(one('Table_E5_retraining_drift_paired', comparison='Aug - Plain'), 5, 1, 'difference'))
 
@@ -330,13 +342,13 @@ for i, site in enumerate(sites):
 
 if __name__ == "__main__":
     validate()
-    assert len(panels) == 97 and len(pages) == 12
+    assert len(panels) == 101 and len(pages) == 12
     rendered = "\n".join(lines).rstrip() + "\n"
     if sys.argv[1:] == ["--check"]:
         archived = D / "Supplementary_tables.md"
         if archived.read_text(encoding="utf-8") != rendered:
             raise SystemExit("Rendered tables differ from the archived version.")
-        print("S1-S12 checked: 97 panels match the archived report.")
+        print("S1-S12 checked: 101 panels match the archived report.")
     elif len(sys.argv) == 1:
         OUTPUT.parent.mkdir(exist_ok=True)
         OUTPUT.write_text(rendered, encoding="utf-8")
